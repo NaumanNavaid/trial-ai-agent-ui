@@ -1,0 +1,23 @@
+[project]
+name = "art-agent"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "NaumanNavaid", email = "161620542+NaumanNavaid@users.noreply.github.com" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=2.6.1",
+    "openai-agents>=0.4.2",
+    "python-dotenv>=1.2.1",
+    "fastapi>=0.111.0",
+    "uvicorn>=0.29.0",
+]
+
+[project.scripts]
+art-agent = "art_agent:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
