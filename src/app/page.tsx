@@ -38,14 +38,28 @@ export default function Home() {
         body: JSON.stringify({ text: inputValue }),
       });
 
-      const data = await response.json();
-      console.log('Received data:', data);
+      if (!response.body) throw new Error("No response body");
 
-      const botMessage: Message = {
-        sender: 'bot',
-        text: data.reply || data.error || 'No response received.',
-      };
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let botMessageText = '';
+
+      const botMessage: Message = { sender: 'bot', text: '' };
       setMessages((prevMessages) => [...prevMessages, botMessage]);
+
+      while (true) {
+        const { done, value } = await reader.read();
+        const chunk = decoder.decode(value, { stream: true });
+        botMessageText += chunk;
+
+        setMessages((prevMessages) =>
+          prevMessages.map((msg, index) =>
+            index === prevMessages.length - 1 ? { ...msg, text: botMessageText } : msg
+          )
+        );
+
+        if (done) break;
+      }
     } catch (error) {
       console.error('Error sending message:', error);
       const errorMessage: Message = { sender: 'bot', text: 'An error occurred.' };
